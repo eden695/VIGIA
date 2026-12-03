@@ -1,0 +1,4 @@
+# Dépendances optionnelles pour fonctionnalités avancées (le cœur fonctionne en Python standard)
+requests>=2.31.0
+flask>=3.0.0
+flask-cors>=4.0.0

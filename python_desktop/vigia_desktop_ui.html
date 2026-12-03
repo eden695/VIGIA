@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIGIA PRO - Surveillance & Caisse (Bureau)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f8fafc; }
+    .font-mono, .tabular-nums { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+    @media print {
+      body > *:not(#vigia-print-mount) { display: none !important; }
+      #vigia-print-mount {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
+    @media screen {
+      #vigia-print-mount { display: none !important; }
+    }
+
+    /* Light Theme */
+    html.light body { background-color: #f8fafc !important; color: #0f172a !important; }
+    html.light .bg-slate-950 { background-color: #ffffff !important; color: #0f172a !important; }
+    html.light .bg-slate-900 { background-color: #f1f5f9 !important; color: #0f172a !important; }
+    html.light .bg-slate-800 { background-color: #e2e8f0 !important; color: #0f172a !important; }
+    html.light .border-slate-800, html.light .border-slate-700 { border-color: #cbd5e1 !important; }
+    html.light .text-white, html.light .text-slate-100 { color: #0f172a !important; }
+    html.light .text-slate-300, html.light .text-slate-400 { color: #475569 !important; }
+    html.light input, html.light select { background-color: #ffffff !important; color: #0f172a !important; }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-slate-950 text-slate-100 flex flex-col antialiased selection:bg-cyan-500/20 selection:text-cyan-200">
+
+  <!-- ======================================================== -->
+  <!-- 0. PORTAIL D'AUTHENTIFICATION AU LANCEMENT               -->
+  <!-- ======================================================== -->
+  <div id="authPortal" class="w-full min-h-screen flex flex-col justify-between p-4 sm:p-8 bg-slate-950">
+    <div class="w-full max-w-6xl mx-auto flex items-center justify-between py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-600 flex items-center justify-center text-white font-black text-xl shadow-lg">🛡️</div>
+        <div>
+          <span class="text-xl font-black text-white">VIGIA</span>
+          <span class="text-[10px] font-mono text-cyan-400 font-bold ml-1.5 px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-800">PRO</span>
+        </div>
+      </div>
+      <span class="text-xs text-emerald-400 flex items-center gap-1.5 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Application Bureau Prête (Mode Réel)
+      </span>
+    </div>
+
+    <div class="w-full max-w-4xl mx-auto my-auto py-8">
+      <div class="text-center space-y-2 mb-10">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Bienvenue sur VIGIA Bureau</h1>
+        <p class="text-sm text-slate-400">Authentifiez-vous pour accéder directement à votre espace de travail sécurisé.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Espace Chef -->
+        <div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-all">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 flex items-center justify-center text-2xl mb-4">🛡️</div>
+            <h2 class="text-2xl font-bold text-white mb-2">Espace Chef / Gérant</h2>
+            <p class="text-xs text-slate-400 mb-6">Radar de surveillance en temps réel, alertes d'annulation, journal des ventes, gestion des stocks et paramètres du commerce.</p>
+            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 mb-4">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Code PIN Gérant (Défaut : 9999) :</label>
+              <input type="password" id="authAdminPin" value="9999" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono text-sm text-white focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+          <button onclick="loginAsAdmin()" class="w-full py-3.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-xl text-sm transition-all shadow-md">
+            Entrer comme Chef de Boutique →
+          </button>
+        </div>
+
+        <!-- Espace Travailleur -->
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-all">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-2xl mb-4">🛒</div>
+            <h2 class="text-2xl font-bold text-white mb-2">Espace Travailleur / Caisse</h2>
+            <p class="text-xs text-slate-400 mb-6">Terminal de point de vente : encaissement, calculatrice, ajout d'articles libres, impression de tickets 80mm ou A4.</p>
+            <div class="space-y-3 p-3 bg-slate-950 rounded-xl border border-slate-800 mb-4 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Code de Liaison (fourni par le chef) :</label>
+                <input type="text" id="authWorkerCode" value="VIGIA-7482" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono text-sm font-bold text-emerald-300 uppercase focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Code PIN Caissier(ère) :</label>
+                <input type="password" id="authWorkerPin" value="1234" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+            </div>
+          </div>
+          <button onclick="loginAsWorker()" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-sm transition-all shadow-md">
+            Ouvrir la Caisse POS →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full max-w-6xl mx-auto border-t border-slate-900 pt-3 text-center text-xs text-slate-500">
+      VIGIA PRO · Système de Surveillance & Caisse Haute Disponibilité (Version Réelle)
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE APP (FULL SCREEN)                         -->
+  <!-- ======================================================== -->
+  <div id="mainApp" class="w-full flex-1 flex flex-col hidden">
+    <!-- TOP BAR HEADER -->
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 text-slate-100 w-full">
+      <div class="w-full px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-4 h-16">
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="w-9 h-9 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 100 100" class="w-9 h-9 drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="shieldGradDesk" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#06b6d4" />
+                    <stop offset="50%" stop-color="#0284c7" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </linearGradient>
+                  <linearGradient id="irisGradDesk" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#10b981" />
+                  </linearGradient>
+                </defs>
+                <path d="M50 5 L90 26 L90 70 L50 95 L10 70 L10 26 Z" fill="#090d16" stroke="url(#shieldGradDesk)" stroke-width="4" stroke-linejoin="round" />
+                <circle cx="50" cy="50" r="32" stroke="#1e293b" stroke-width="2" stroke-dasharray="3 3" />
+                <circle cx="50" cy="50" r="22" stroke="#0ea5e9" stroke-width="1.5" stroke-opacity="0.6" />
+                <path d="M50 50 L72 32" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                <ellipse cx="50" cy="50" rx="16" ry="11" fill="none" stroke="url(#irisGradDesk)" stroke-width="2.5" />
+                <circle cx="50" cy="50" r="5.5" fill="#38bdf8" />
+                <circle cx="52" cy="48" r="1.8" fill="#ffffff" />
+                <path d="M50 12 L50 18" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+                <path d="M50 82 L50 88" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xl font-extrabold tracking-tight text-white whitespace-nowrap">VIGIA PRO</span>
+              <span id="headerRoleBadge" class="text-[10px] text-cyan-400 font-medium tracking-wide uppercase">Supervision</span>
+            </div>
+          </div>
+
+          <!-- ROLE ISOLATED IDENTITY DISPLAY (Chef n'accède pas à la caisse, caissier n'accède pas au chef) -->
+          <div id="headerRoleScope">
+            <!-- Dynamically set: Boss surveillance badge OR Cashier POS badge -->
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <!-- Intercom & Audio Call Button -->
+            <button onclick="ouvrirIntercom()" class="relative flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-cyan-600/50 to-blue-600/50 hover:from-cyan-500/70 hover:to-blue-500/70 border border-cyan-400/50 rounded-xl text-xs font-bold text-cyan-200 hover:text-white transition-all shadow-md group" title="Ouvrir la messagerie instantanée & appel vocal (Intercom)">
+              <span>🎙️ Intercom & Appel</span>
+              <span id="desktopChatBadge" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </button>
+            <button onclick="toggleDesktopTheme()" class="p-2 text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs" title="Changer de Thème (Clair / Sombre)">
+              ☀️/🌙
+            </button>
+            <button onclick="toggleFullscreen()" class="p-2 text-slate-400 hover:text-cyan-400 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs" title="Mode Plein Écran">
+              ⛶
+            </button>
+            <button id="btnSoundToggle" onclick="toggleSound()" class="p-2 text-slate-400 hover:text-cyan-400 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs" title="Sons">
+              🔊
+            </button>
+            <button onclick="logoutToPortal()" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-rose-400 bg-slate-900 border border-slate-800 rounded-lg transition-colors">
+              <span>🔒 Verrouiller</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY (FULL SCREEN WIDTH) -->
+    <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+      
+      <!-- ======================================================== -->
+      <!-- VIEW 1: ADMIN SURVEILLANCE (SURVEILLANCE DU CHEF)         -->
+      <!-- ======================================================== -->
+      <div id="viewAdmin" class="space-y-6">
+        <!-- Status & Context Bar -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0"></div>
+            <div>
+              <h1 id="shopNameTitle" class="text-xl font-extrabold text-white flex items-center gap-2">
+                Boutique Centrale VIGIA
+                <span class="text-xs font-mono font-normal text-slate-400">· Supervision Patron</span>
+              </h1>
+              <p class="text-xs text-slate-400">Surveillance continue des encaissements, des articles scannés et de la sécurité des caisses.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg">
+              <span class="text-slate-400">Liaison caissiers :</span>
+              <span id="headerLinkCode" class="font-mono font-bold text-cyan-300">VIGIA-7482</span>
+            </div>
+            <button onclick="setAdminTab('settings')" class="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg transition-colors">
+              ⚙️ Paramètres
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Essential KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <span class="text-xs text-slate-400 font-medium">Recette Réelle du Jour</span>
+            <div id="kpiRevenue" class="text-3xl font-black text-white font-mono mt-1 tabular-nums">0 FCFA</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <span class="text-xs text-slate-400 font-medium">Encaissements Effectués</span>
+            <div id="kpiTickets" class="text-3xl font-black text-emerald-400 font-mono mt-1 tabular-nums">0 <span class="text-xs font-normal text-slate-400">ventes</span></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <span class="text-xs text-slate-400 font-medium">Alertes Fraude / Annulations</span>
+            <div id="kpiAlerts" class="text-3xl font-black text-rose-400 font-mono mt-1 tabular-nums">0 <span class="text-xs font-normal text-slate-400">signalements</span></div>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto text-xs">
+          <button id="tabBtnRadar" onclick="setAdminTab('radar')" class="px-4 py-2 font-semibold rounded-lg bg-slate-800 text-white">📡 Radar & Caisses en Direct</button>
+          <button id="tabBtnAlerts" onclick="setAdminTab('alerts')" class="px-4 py-2 font-semibold rounded-lg text-slate-400 hover:text-white">🚨 Signalements de Sécurité</button>
+          <button id="tabBtnSales" onclick="setAdminTab('sales')" class="px-4 py-2 font-semibold rounded-lg text-slate-400 hover:text-white">🧾 Journal des Ventes</button>
+          <button id="tabBtnSettings" onclick="setAdminTab('settings')" class="px-4 py-2 font-semibold rounded-lg text-cyan-400 hover:text-white">⚙️ Paramètres & Code Liaison</button>
+        </div>
+
+        <!-- TAB CONTENT: RADAR -->
+        <div id="tabContentRadar" class="space-y-4">
+          <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider">Caisses Reliées en Direct</h2>
+          <div id="workersListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Diffuse Consigne -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold text-slate-200 mb-2 uppercase">📢 Diffuser une consigne urgente au caissier</h3>
+            <form onsubmit="diffuserConsigne(event)" class="flex gap-2">
+              <input type="text" id="broadcastInput" placeholder="Ex: Vérifier le billet de 10 000 FCFA du client au comptoir..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+              <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg transition-colors">
+                Envoyer Immédiatement
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT: ALERTS -->
+        <div id="tabContentAlerts" class="space-y-3 hidden">
+          <h2 class="text-sm font-bold text-rose-400 uppercase tracking-wider">Flux des Alertes de Caisse (Annulations & Tiroir)</h2>
+          <div id="alertsFeed" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- TAB CONTENT: SALES -->
+        <div id="tabContentSales" class="space-y-3 hidden">
+          <div class="flex justify-between items-center">
+            <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider">Journal des Ventes & Reçus</h2>
+            <span class="text-xs text-slate-500">Historique des transactions réelles</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-800 text-slate-400">
+                <tr>
+                  <th class="p-3">Ticket</th>
+                  <th class="p-3">Heure</th>
+                  <th class="p-3">Caissier</th>
+                  <th class="p-3">Caisse</th>
+                  <th class="p-3">Articles</th>
+                  <th class="p-3">Mode</th>
+                  <th class="p-3 text-right">Total</th>
+                  <th class="p-3 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody" class="divide-y divide-slate-800/60 font-mono">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT: SETTINGS (CODE DE LIAISON & MODIFICATION MOT DE PASSE) -->
+        <div id="tabContentSettings" class="space-y-6 hidden">
+          <!-- Code de liaison Card -->
+          <div class="bg-gradient-to-br from-slate-900 to-cyan-950 border-2 border-cyan-500/40 rounded-2xl p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Code de Liaison Officiel</span>
+                <h3 class="text-xl font-black text-white mt-1">Partager l'accès avec vos caissiers</h3>
+                <p class="text-xs text-slate-300 mt-1 max-w-lg">C'est ce code que le travailleur doit entrer pour relier sa caisse à votre radar de surveillance.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div id="settingsLinkCodeDisplay" class="px-6 py-3 bg-slate-950 border-2 border-cyan-500 rounded-xl font-mono text-3xl font-black text-cyan-300 tracking-widest">
+                  VIGIA-7482
+                </div>
+                <button onclick="copyLinkCode()" class="p-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold" title="Copier le code">
+                  📋
+                </button>
+                <button onclick="regenerateCode()" class="p-3 bg-slate-800 hover:bg-slate-700 text-cyan-400 rounded-xl text-xs font-semibold" title="Générer un nouveau code">
+                  🔄
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODIFICATION MOT DE PASSE CHEF -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h3 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+              <span>🔒 Modifier le Mot de Passe / Code PIN du Chef</span>
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">Ce code PIN protège l'accès à la console de surveillance et empêche les employés d'accéder à votre espace gérant.</p>
+            <div id="pinAlertMsg" class="hidden p-3 rounded-lg text-xs mb-3"></div>
+            <form onsubmit="handleUpdateAdminPin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs max-w-2xl">
+              <div>
+                <label class="block text-slate-400 mb-1">Code PIN Actuel :</label>
+                <input type="password" id="currentAdminPinInput" required placeholder="Défaut: 9999" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-white focus:outline-none focus:border-cyan-500">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Nouveau Code PIN :</label>
+                <input type="password" id="newAdminPinInput" required placeholder="Min 4 chiffres" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-white focus:outline-none focus:border-cyan-500">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Confirmer PIN :</label>
+                <input type="password" id="confirmAdminPinInput" required placeholder="Répéter" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-white focus:outline-none focus:border-cyan-500">
+              </div>
+              <div class="sm:col-span-3 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg transition-colors">
+                  Enregistrer le Nouveau Mot de Passe
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 2: CASHIER POS (TERMINAL POINT DE VENTE)            -->
+      <!-- ======================================================== -->
+      <div id="viewCashier" class="space-y-4 hidden">
+        <!-- Connected Bar -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">🛒</div>
+            <div>
+              <span id="cashierNameDisplay" class="font-bold text-white">Fatou Diop</span>
+              <span class="text-slate-500">·</span>
+              <span class="text-slate-400 font-mono">Caisse Centrale 1</span>
+              <span class="text-emerald-400 text-[10px] ml-2 px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-800">Surveillance Active</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="ouvrirCalculatrice()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-semibold text-xs">
+              🧮 Calculatrice
+            </button>
+            <button onclick="ouvrirModalArticleLibre()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-semibold text-xs">
+              🏷️ + Article Libre
+            </button>
+            <button onclick="ouvrirTiroirManuel()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+              Ouvrir Tiroir
+            </button>
+            <button onclick="verrouillerCaisseSession()" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold text-xs">
+              🔒 Verrouiller Caisse
+            </button>
+            <button onclick="logoutToPortal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 text-xs">
+              Quitter
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner consigne chef (avec bouton J'ai compris fonctionnel) -->
+        <div id="cashierMessageBanner" class="hidden bg-rose-950/40 border-2 border-rose-500/60 rounded-xl p-3 text-xs text-rose-200 flex items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-2">
+            <span class="text-lg animate-bounce">⚠️</span>
+            <div>
+              <span class="font-bold text-white">Consigne Urgente du Gérant :</span>
+              <p id="cashierMessageText" class="text-rose-200 font-medium"></p>
+            </div>
+          </div>
+          <button onclick="masquerConsigne()" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold shrink-0 transition-colors shadow-md">
+            J'ai compris
+          </button>
+        </div>
+
+        <!-- POS Tabs Navigation -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs border-b border-slate-800">
+          <button id="posTabBtnReg" onclick="setPosTab('reg')" class="px-4 py-2 font-bold rounded-xl bg-cyan-500 text-slate-950 shadow-md">
+            🛒 Caisse & Vente
+          </button>
+          <button id="posTabBtnStock" onclick="setPosTab('stock')" class="px-4 py-2 font-bold rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">
+            📦 Stock en Direct
+          </button>
+          <button id="posTabBtnHist" onclick="setPosTab('hist')" class="px-4 py-2 font-bold rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">
+            📋 Historique Tickets
+          </button>
+          <button id="posTabBtnHeld" onclick="setPosTab('held')" class="px-4 py-2 font-bold rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">
+            ⏳ Paniers en Attente
+          </button>
+          <button id="posTabBtnCloture" onclick="setPosTab('cloture')" class="px-4 py-2 font-bold rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">
+            📊 Clôture Z
+          </button>
+        </div>
+
+        <!-- TAB 1: CAISSE & ENCAISSEMENT -->
+        <div id="posTabContentReg" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Catalog 7 cols -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex gap-2">
+              <input type="text" id="posSearchInput" oninput="filtrerProduits()" placeholder="Rechercher un article..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+              <button onclick="ouvrirModalArticleLibre()" class="px-3 py-2 bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 font-semibold rounded-lg text-xs border border-emerald-500/40">
+                🏷️ Article Libre
+              </button>
+              <button onclick="bipScannerRandom()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-lg text-xs">
+                📡 Bip Scan
+              </button>
+            </div>
+            <div id="posCategoriesBar" class="flex gap-1.5 overflow-x-auto pb-1 text-xs"></div>
+            <div id="posProductsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[500px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Virtual Cart 5 cols (Avec Calculatrice Intégrée) -->
+          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between min-h-[520px]">
+            <div>
+              <!-- Calculatrice Intégrée (Embedded Inline) -->
+              <div id="posInlineCalc" class="hidden mb-4 p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="font-bold text-cyan-400">🧮 Calculatrice de Caisse</span>
+                  <button onclick="fermerCalculatriceInline()" class="text-slate-400 hover:text-white">✕</button>
+                </div>
+                <div class="p-2 bg-slate-900 rounded font-mono text-right text-lg font-bold text-cyan-300" id="posInlineCalcDisp">0</div>
+                <div class="grid grid-cols-4 gap-1 text-xs font-semibold">
+                  <button onclick="inlineCalcClear()" class="p-1.5 bg-rose-950 text-rose-300 rounded">C</button>
+                  <button onclick="inlineCalcDel()" class="p-1.5 bg-slate-800 text-slate-300 rounded">⌫</button>
+                  <button onclick="inlineCalcOp('/')" class="p-1.5 bg-slate-800 text-cyan-400 rounded">÷</button>
+                  <button onclick="inlineCalcOp('*')" class="p-1.5 bg-slate-800 text-cyan-400 rounded">×</button>
+                  <button onclick="inlineCalcNum('7')" class="p-1.5 bg-slate-800 text-white rounded">7</button>
+                  <button onclick="inlineCalcNum('8')" class="p-1.5 bg-slate-800 text-white rounded">8</button>
+                  <button onclick="inlineCalcNum('9')" class="p-1.5 bg-slate-800 text-white rounded">9</button>
+                  <button onclick="inlineCalcOp('-')" class="p-1.5 bg-slate-800 text-cyan-400 rounded">-</button>
+                  <button onclick="inlineCalcNum('4')" class="p-1.5 bg-slate-800 text-white rounded">4</button>
+                  <button onclick="inlineCalcNum('5')" class="p-1.5 bg-slate-800 text-white rounded">5</button>
+                  <button onclick="inlineCalcNum('6')" class="p-1.5 bg-slate-800 text-white rounded">6</button>
+                  <button onclick="inlineCalcOp('+')" class="p-1.5 bg-slate-800 text-cyan-400 rounded">+</button>
+                  <button onclick="inlineCalcNum('1')" class="p-1.5 bg-slate-800 text-white rounded">1</button>
+                  <button onclick="inlineCalcNum('2')" class="p-1.5 bg-slate-800 text-white rounded">2</button>
+                  <button onclick="inlineCalcNum('3')" class="p-1.5 bg-slate-800 text-white rounded">3</button>
+                  <button onclick="inlineCalcEqual()" class="row-span-2 p-1.5 bg-cyan-400 text-slate-950 font-black rounded">=</button>
+                  <button onclick="inlineCalcNum('0')" class="col-span-2 p-1.5 bg-slate-800 text-white rounded">0</button>
+                  <button onclick="inlineCalcNum('.')" class="p-1.5 bg-slate-800 text-white rounded">.</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+                <h3 class="font-bold text-white text-sm">🛒 Panier en Cours</h3>
+                <div class="flex items-center gap-2">
+                  <button onclick="mettrePanierEnAttente()" class="text-xs px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30 hover:bg-amber-900/60">
+                    ⏳ En Attente
+                  </button>
+                  <button onclick="viderPanier()" class="text-xs text-slate-400 hover:text-rose-400">Vider</button>
+                </div>
+              </div>
+              <div id="posCartItemsList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 space-y-3">
+              <div class="flex justify-between items-baseline text-sm">
+                <span class="text-slate-400 font-medium">TOTAL À PAYER :</span>
+                <span id="posCartTotal" class="font-mono text-2xl font-black text-emerald-400 tabular-nums">0 FCFA</span>
+              </div>
+              <button id="btnEncaisser" onclick="ouvrirPaiementModal()" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm rounded-xl transition-all shadow-lg">
+                Valider l'Encaissement (0 FCFA)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STOCK EN DIRECT -->
+        <div id="posTabContentStock" class="space-y-4 hidden">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex justify-between items-center">
+            <div>
+              <h3 class="font-bold text-white text-base">📦 Consultation & Réapprovisionnement des Stocks</h3>
+              <p class="text-xs text-slate-400">Cliquez sur +5, +10 ou +50 pour ajuster le stock immédiatement.</p>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl text-xs">
+            <table class="w-full text-left">
+              <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <tr>
+                  <th class="p-3.5">Produit</th>
+                  <th class="p-3.5">Catégorie</th>
+                  <th class="p-3.5 text-right">Prix</th>
+                  <th class="p-3.5 text-center">Niveau de Stock</th>
+                  <th class="p-3.5 text-right">Réapprovisionner</th>
+                </tr>
+              </thead>
+              <tbody id="posStockTableBody" class="divide-y divide-slate-800/60 font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: HISTORIQUE DES TICKETS -->
+        <div id="posTabContentHistory" class="space-y-4 hidden">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex justify-between items-center">
+            <div>
+              <h3 class="font-bold text-white text-base">📋 Journal & Réimpression des Tickets de Caisse</h3>
+              <p class="text-xs text-slate-400">Réimprimez n'importe quel reçu en format 80mm thermique ou facture A4.</p>
+            </div>
+          </div>
+          <div id="posHistoryList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 4: PANIERS EN ATTENTE -->
+        <div id="posTabContentHeld" class="space-y-4 hidden">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-white text-base">⏳ Paniers en Attente (Hold / Recall)</h3>
+            <p class="text-xs text-slate-400">Reprenez une vente mise en pause en un clic.</p>
+          </div>
+          <div id="posHeldList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 5: CLÔTURE DE CAISSE Z -->
+        <div id="posTabContentClosing" class="space-y-4 hidden">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            <div class="space-y-3">
+              <h4 class="font-bold text-white text-sm pb-2 border-b border-slate-800">1. Comptage des Espèces</h4>
+              <div>
+                <label class="block text-slate-400 mb-1">Fond de Caisse Initial (FCFA) :</label>
+                <input type="number" id="closingFondDepart" value="20000" oninput="calculerEcartCloture()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-white">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Espèces physiques comptées dans le tiroir (FCFA) :</label>
+                <input type="number" id="closingEspecesComptees" value="0" oninput="calculerEcartCloture()" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-cyan-500 rounded-lg p-2.5 font-mono text-base font-bold text-cyan-300">
+              </div>
+              <button onclick="validerClotureZ()" class="w-full py-3 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md">
+                Générer & Imprimer le Ticket de Clôture Z
+              </button>
+            </div>
+
+            <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <h4 class="font-bold text-white text-sm pb-2 border-b border-slate-800">2. Synthèse & Écart</h4>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Total Ventes Espèces :</span>
+                <span id="closingVentesEspeces" class="font-mono font-bold text-emerald-400">0 FCFA</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Espèces Théoriques Attendues :</span>
+                <span id="closingEspecesTheoriques" class="font-mono font-bold text-white">20 000 FCFA</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-slate-800 font-bold">
+                <span class="text-slate-300">Écart de Caisse :</span>
+                <span id="closingEcartDisplay" class="font-mono text-cyan-300">0 FCFA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: VERROUILLAGE SESSION EMPLOYÉ                      -->
+  <!-- ======================================================== -->
+  <div id="modalLockSession" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md hidden">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-amber-500/50 rounded-2xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto text-2xl">🔒</div>
+      <div>
+        <h3 class="text-lg font-black text-white">Caisse Verrouillée</h3>
+        <p class="text-xs text-slate-300 mt-1">Entrez le Code de Liaison (<strong id="lockCodeHint" class="text-amber-400 font-mono">VIGIA-7482</strong>) ou votre PIN caissier (1234).</p>
+      </div>
+      <form onsubmit="deverrouillerCaisse(event)" class="space-y-3">
+        <input type="text" id="unlockPinInput" placeholder="VIGIA-7482" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-center font-mono text-xl font-bold text-white focus:outline-none focus:border-amber-400 uppercase">
+        <button type="submit" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition-all shadow-md">
+          Déverrouiller la Caisse
+        </button>
+      </form>
+      <div class="text-[11px] text-slate-400 bg-slate-950/60 p-2 rounded-lg border border-slate-800 text-left">
+        💡 <strong class="text-slate-300">Astuce :</strong> Vous pouvez taper indifféremment <strong>VIGIA-7482</strong>, <strong>7482</strong> ou votre PIN <strong>1234</strong>.
+      </div>
+      <button onclick="logoutToPortal()" class="text-xs text-rose-400 hover:underline">Changer de Caissier / Quitter</button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- WIDGET: CALCULATRICE & MONNAYEUR DOCKÉ DANS LA CAISSE   -->
+  <!-- ======================================================== -->
+  <div id="modalCalculator" class="fixed bottom-6 right-6 z-50 w-84 max-w-[calc(100vw-2rem)] hidden">
+    <div class="w-full bg-slate-900/98 backdrop-blur-md border-2 border-cyan-500/40 rounded-2xl shadow-2xl p-4 text-slate-100 space-y-3">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs">🧮</div>
+          <div>
+            <h4 class="font-bold text-xs text-white">Calculatrice & Monnayeur</h4>
+            <span class="text-[10px] text-slate-400">Calcul rapide d'appoint</span>
+          </div>
+        </div>
+        <button onclick="fermerCalculatrice()" class="text-slate-400 hover:text-white p-1 text-sm font-bold">✕</button>
+      </div>
+
+      <div class="p-2.5 bg-slate-950 rounded-xl text-right font-mono space-y-0.5 border border-slate-800">
+        <div id="calcExpr" class="text-[10px] text-slate-500 h-3.5 truncate">Prêt</div>
+        <div class="text-xl font-bold text-cyan-300"><span id="calcDisplay">0</span> <span class="text-xs text-slate-400 font-normal">FCFA</span></div>
+      </div>
+
+      <!-- Billets rapides -->
+      <div class="space-y-1">
+        <div class="text-[10px] text-slate-400 uppercase font-semibold">Billets rapides :</div>
+        <div class="grid grid-cols-5 gap-1 text-[11px] font-mono font-bold">
+          <button onclick="calcQuickAdd(500)" class="py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">+500</button>
+          <button onclick="calcQuickAdd(1000)" class="py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">+1k</button>
+          <button onclick="calcQuickAdd(2000)" class="py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">+2k</button>
+          <button onclick="calcQuickAdd(5000)" class="py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">+5k</button>
+          <button onclick="calcQuickAdd(10000)" class="py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">+10k</button>
+        </div>
+      </div>
+
+      <!-- Live Monnaie -->
+      <div id="calcChangeBox" class="p-2 bg-slate-950/80 rounded-xl border border-slate-800 text-xs hidden">
+        <div class="flex justify-between text-slate-300 text-[11px]">
+          <span>Total panier :</span>
+          <span id="calcCartTotalDisplay" class="font-bold text-white font-mono">0 FCFA</span>
+        </div>
+        <div class="flex justify-between text-emerald-400 font-bold pt-1 border-t border-slate-800/80 text-xs">
+          <span>Monnaie à rendre :</span>
+          <span id="calcChangeDisplay" class="font-mono">0 FCFA</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-xs font-semibold">
+        <button onclick="calcClear()" class="p-2 bg-rose-950/40 text-rose-300 rounded-lg border border-rose-500/30">C</button>
+        <button onclick="calcDel()" class="p-2 bg-slate-800 text-slate-300 rounded-lg">⌫</button>
+        <button onclick="calcOp('/')" class="p-2 bg-slate-800 text-cyan-400 rounded-lg font-mono">÷</button>
+        <button onclick="calcOp('*')" class="p-2 bg-slate-800 text-cyan-400 rounded-lg font-mono">×</button>
+        <button onclick="calcNum('7')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">7</button>
+        <button onclick="calcNum('8')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">8</button>
+        <button onclick="calcNum('9')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">9</button>
+        <button onclick="calcOp('-')" class="p-2 bg-slate-800 text-cyan-400 rounded-lg font-mono">-</button>
+        <button onclick="calcNum('4')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">4</button>
+        <button onclick="calcNum('5')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">5</button>
+        <button onclick="calcNum('6')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">6</button>
+        <button onclick="calcOp('+')" class="p-2 bg-slate-800 text-cyan-400 rounded-lg font-mono">+</button>
+        <button onclick="calcNum('1')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">1</button>
+        <button onclick="calcNum('2')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">2</button>
+        <button onclick="calcNum('3')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">3</button>
+        <button onclick="calcEqual()" class="row-span-2 p-2 bg-cyan-400 text-slate-950 font-black rounded-lg flex items-center justify-center font-mono text-base">=</button>
+        <button onclick="calcNum('0')" class="col-span-2 p-2 bg-slate-800 text-white rounded-lg font-mono">0</button>
+        <button onclick="calcNum('.')" class="p-2 bg-slate-800 text-white rounded-lg font-mono">.</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: AJOUT ARTICLE LIBRE / DIVERS                     -->
+  <!-- ======================================================== -->
+  <div id="modalArticleLibre" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-emerald-500/40 rounded-2xl shadow-2xl p-5 text-slate-100 space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+        <span class="font-bold text-sm">🏷️ Ajouter un Article Libre</span>
+        <button onclick="fermerModalArticleLibre()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="ajouterArticleLibre(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Désignation de l'article :</label>
+          <input type="text" id="liberNameInput" required placeholder="Ex: Réparation montre, Sac spécial..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">Prix (FCFA) :</label>
+            <input type="number" id="liberPriceInput" required min="1" placeholder="Ex: 2500" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 font-mono text-emerald-300 font-bold focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Quantité :</label>
+            <input type="number" id="liberQtyInput" required min="1" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 font-mono text-white focus:outline-none">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg transition-colors">
+          Insérer dans le Panier
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ENCAISSEMENT PAIEMENT                            -->
+  <!-- ======================================================== -->
+  <div id="modalPaiement" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 text-slate-100 text-xs">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-800 mb-4">
+        <h3 class="font-bold text-white text-base">Règlement de la Vente</h3>
+        <span id="payModalTotalDisplay" class="font-mono text-xl font-black text-emerald-400">0 FCFA</span>
+      </div>
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-slate-400 mb-1">Nom / Référence Client (pour le reçu) :</label>
+          <input type="text" id="payCustomerName" placeholder="Ex: Client Comptoir, M. Bah..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white text-xs focus:outline-none focus:border-cyan-500">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Montant reçu du client :</label>
+          <input type="number" id="cashGivenInput" oninput="calculerMonnaie()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 font-mono text-base font-bold text-white focus:outline-none focus:border-cyan-500">
+        </div>
+        <div class="flex justify-between items-center p-2.5 bg-slate-950 rounded-xl font-bold">
+          <span class="text-slate-400">Monnaie à rendre :</span>
+          <span id="changeDueDisplay" class="font-mono text-lg text-cyan-300">0 FCFA</span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="fermerModalPaiement()" class="px-4 py-2 text-slate-400 hover:text-white rounded-lg">Annuler</button>
+        <button onclick="finaliserVente()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg transition-colors">
+          Encaisser & Émettre le Reçu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: IMPRESSION DU REÇU (FORMAT 80MM OU A4)           -->
+  <!-- ======================================================== -->
+  <div id="modalImpression" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden">
+    <div class="w-full max-w-md bg-slate-900 border-2 border-cyan-500/50 rounded-2xl shadow-2xl p-6 text-slate-100 space-y-4">
+      <div class="text-center pb-3 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-xl mb-1">✓</div>
+        <h3 class="text-lg font-black text-white">Vente Validée avec Succès !</h3>
+        <p id="receiptMetaSub" class="text-xs text-slate-400"></p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-2 text-center">Choisissez le format d'impression :</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnFormat80" onclick="selectFormat('80mm')" class="p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-left">
+            <div class="font-bold text-xs text-white">Ticket 80 mm</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Rouleau thermique de caisse</div>
+          </button>
+          <button id="btnFormatA4" onclick="selectFormat('A4')" class="p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-left">
+            <div class="font-bold text-xs text-white">Facture A4</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Format feuille standard</div>
+          </button>
+        </div>
+      </div>
+      <div class="pt-2 flex flex-col sm:flex-row gap-2">
+        <button onclick="lancerImpressionActive()" class="flex-1 py-3 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md">
+          🖨️ Lancer l'Impression
+        </button>
+        <button onclick="fermerModalImpression()" class="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl text-xs">
+          Terminer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- DRAWER: INTERCOM & MESSAGES EN DIRECT                    -->
+  <!-- ======================================================== -->
+  <div id="drawerIntercom" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col hidden">
+    <div class="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-lg border border-cyan-500/30">
+          🎙️
+        </div>
+        <div>
+          <h3 class="font-extrabold text-white text-sm">Intercom & Communication Directe</h3>
+          <p class="text-[10px] text-slate-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Canal privé Boutique & Caisses
+          </p>
+        </div>
+      </div>
+      <button onclick="fermerIntercom()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 font-bold">✕</button>
+    </div>
+
+    <!-- Quick Audio Call Action Banner -->
+    <div class="p-3 bg-gradient-to-r from-cyan-950/60 to-blue-950/60 border-b border-cyan-500/30 flex items-center justify-between gap-3">
+      <div class="text-xs text-slate-300">
+        <span class="font-bold text-white block">Appel Vocal Intercom</span>
+        <span class="text-[10px] text-cyan-300">Communication directe en temps réel</span>
+      </div>
+      <button onclick="lancerAppelAudio()" class="px-3 py-1.5 bg-gradient-to-r from-cyan-400 to-blue-400 hover:from-cyan-300 hover:to-blue-300 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-md flex items-center gap-1.5">
+        <span>📞 Lancer Appel Audio</span>
+      </button>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-900/60">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="p-2 border-t border-slate-800 bg-slate-950/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+      <button onclick="chatQuickText('Bonjour à tous ! Bon service.')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg whitespace-nowrap border border-slate-700">👋 Bonjour</button>
+      <button onclick="chatQuickText('Pensez à vérifier la monnaie svp.')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg whitespace-nowrap border border-slate-700">🪙 Monnaie</button>
+      <button onclick="chatQuickText('Pause déjeuner 15min.')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg whitespace-nowrap border border-slate-700">☕ Pause</button>
+      <button onclick="chatQuickText('Besoin d\'aide sur un article.')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg whitespace-nowrap border border-slate-700">🆘 Aide</button>
+    </div>
+
+    <!-- Input Form -->
+    <form onsubmit="envoyerMessageChat(event)" class="p-3 bg-slate-950 border-t border-slate-800 flex gap-2">
+      <input type="text" id="chatInputText" placeholder="Écrire un message à l'équipe..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+      <button type="submit" class="px-3.5 py-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-xl text-xs transition-colors">
+        Envoyer
+      </button>
+    </form>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: APPEL AUDIO INTERCOM EN DIRECT                    -->
+  <!-- ======================================================== -->
+  <div id="modalIntercomCall" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md hidden">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-cyan-500/50 rounded-3xl shadow-2xl p-6 text-center space-y-6">
+      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full bg-cyan-500/20 animate-ping"></div>
+        <div class="relative w-20 h-20 rounded-full bg-cyan-500/30 border-2 border-cyan-400 flex items-center justify-center text-3xl shadow-lg">
+          🎙️
+        </div>
+      </div>
+      <div>
+        <h3 id="callPeerName" class="text-lg font-black text-white">Appel Intercom</h3>
+        <p id="callStatusText" class="text-xs text-cyan-400 font-mono mt-1">Sonnerie en cours...</p>
+      </div>
+
+      <div class="flex items-center justify-center gap-4">
+        <button id="btnMuteCall" onclick="toggleMuteCall()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-slate-300 text-xs font-bold transition-all">
+          🎤 Micro Actif
+        </button>
+        <button onclick="raccrocherAppelAudio()" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold text-xs shadow-lg transition-all">
+          Raccrocher ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Floating Intercom FAB for Desktop -->
+  <button id="btnFloatingIntercom" onclick="ouvrirIntercom()" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-2xl shadow-2xl border-2 border-cyan-400/50 font-bold text-xs transition-all animate-pulse" title="Ouvrir l'Intercom (Messages & Appel Audio)">
+    <span>🎙️ Intercom & Appel</span>
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+  </button>
+
+  <!-- MOUNT D'IMPRESSION PROPRE SANS PARASITES -->
+  <div id="vigia-print-mount"></div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT DU SYSTÈME VIGIA PRO                          -->
+  <!-- ======================================================== -->
+  <script>
+    // ÉTAT LOCAL VIGIA PRO
+    const defaultData = {
+      config: {
+        shopName: "Boutique Centrale VIGIA",
+        adminPin: "9999",
+        linkCode: "VIGIA-7482",
+        currency: "FCFA",
+        address: "14 Avenue du Commerce, Marché Central",
+        phone: "+221 77 000 12 34",
+        footer: "Merci de votre visite et à très bientôt chez VIGIA !"
+      },
+      workers: [
+        { id: "w1", name: "Fatou Diop", role: "Caissière Principale", terminal: "Caisse Centrale 1", pin: "1234", status: "active", salesCount: 0, salesTotal: 0, voids: 0, cart: [] }
+      ],
+      products: [
+        { id: "p1", name: "Riz Parfumé 5kg (Sac)", cat: "Alimentation", price: 4500, stock: 40 },
+        { id: "p2", name: "Huile Végétale 1L", cat: "Alimentation", price: 1350, stock: 85 },
+        { id: "p3", name: "Pack Eau Minérale 6x1.5L", cat: "Boissons", price: 2400, stock: 30 },
+        { id: "p4", name: "Canette Soda Fraîche 33cl", cat: "Boissons", price: 600, stock: 120 },
+        { id: "p5", name: "Biscuits Choco Familial", cat: "Snack", price: 750, stock: 90 },
+        { id: "p6", name: "Savon de Toilette Doux", cat: "Hygiène", price: 500, stock: 150 }
+      ],
+      sales: [],
+      events: [],
+      posCart: []
+    };
+
+    let state = JSON.parse(localStorage.getItem('vigia_desktop_db_v2') || JSON.stringify(defaultData));
+
+    const CLOUD_SYNC_RELAY = "https://ais-dev-snhnri5p5wya5ky4ye22pm-635209867715.europe-west3.run.app";
+    let lastRemoteSyncTime = 0;
+
+    let currentTheme = localStorage.getItem('vigia_theme') || 'dark';
+    if (currentTheme === 'light') {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
+    }
+
+    function toggleDesktopTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('vigia_theme', currentTheme);
+      if (currentTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      } else {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('vigia_desktop_db_v2', JSON.stringify(state));
+      pushToCloud();
+    }
+
+    async function pushToCloud() {
+      try {
+        const code = state.config.linkCode || 'VIGIA-7482';
+        await fetch(CLOUD_SYNC_RELAY + '/api/sync/' + code, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            config: state.config,
+            workers: state.workers,
+            products: state.products,
+            sales: state.sales,
+            events: state.events,
+            lastEventId: state.events[0]?.desc
+          })
+        });
+      } catch (err) {}
+    }
+
+    async function pullFromCloud() {
+      try {
+        const code = state.config.linkCode || 'VIGIA-7482';
+        const res = await fetch(CLOUD_SYNC_RELAY + '/api/sync/' + code);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.exists && json.data && json.data.lastUpdated > lastRemoteSyncTime) {
+          lastRemoteSyncTime = json.data.lastUpdated;
+          const remote = json.data;
+          if (remote.sales && remote.sales.length >= state.sales.length) state.sales = remote.sales;
+          if (remote.events && remote.events.length >= state.events.length) state.events = remote.events;
+          if (remote.workers) state.workers = remote.workers;
+          if (remote.config) state.config = { ...state.config, ...remote.config };
+          localStorage.setItem('vigia_desktop_db_v2', JSON.stringify(state));
+          renderKPIs();
+          renderWorkersList();
+          renderEvents();
+          renderSalesTable();
+        }
+      } catch (err) {}
+    }
+
+    setInterval(pullFromCloud, 2500);
+    setTimeout(pullFromCloud, 800);
+
+    let currentRole = null;
+    let selectedPrintFmt = '80mm';
+    let lastSale = null;
+
+    // Web Audio Chimes
+    let audioCtx = null;
+    function playBeep(freq, type, duration) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    function playScan() { playBeep(1760, 'sine', 0.08); }
+    function playAlert() { playBeep(440, 'sawtooth', 0.35); }
+    function playSuccess() { playBeep(880, 'triangle', 0.25); }
+
+    function formatMoney(n) { return Math.round(n).toLocaleString('fr-FR') + ' ' + state.config.currency; }
+
+    // LOGIN & ROLE BOUNDARIES
+    function loginAsAdmin() {
+      const pin = document.getElementById('authAdminPin').value.trim();
+      const validPin = state.config.adminPin || '9999';
+      if (pin !== validPin) {
+        alert("Code PIN Gérant incorrect (Défaut : 9999 ou configuré dans Paramètres).");
+        playAlert();
+        return;
+      }
+      playSuccess();
+      currentRole = 'admin';
+      document.getElementById('authPortal').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('headerRoleScope').innerHTML = \`
+        <div class="flex items-center gap-2 px-3.5 py-1.5 bg-cyan-950/60 border border-cyan-500/40 rounded-xl text-xs text-cyan-300 font-bold">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span>CONSOLE SURVEILLANCE CHEF</span>
+        </div>
+      \`;
+      document.getElementById('viewAdmin').classList.remove('hidden');
+      document.getElementById('viewCashier').classList.add('hidden');
+      setAdminTab('radar');
+    }
+
+    function loginAsWorker() {
+      const code = document.getElementById('authWorkerCode').value.trim().toUpperCase();
+      if (code !== state.config.linkCode.toUpperCase()) {
+        alert("Code de liaison invalide ! Demandez le code au chef de boutique.");
+        playAlert();
+        return;
+      }
+      const pin = document.getElementById('authWorkerPin').value.trim();
+      if (pin && pin !== state.workers[0].pin) {
+        alert("Code PIN Caissier incorrect.");
+        playAlert();
+        return;
+      }
+      playSuccess();
+      currentRole = 'worker';
+      document.getElementById('authPortal').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('headerRoleScope').innerHTML = \`
+        <div class="flex items-center gap-2 px-3.5 py-1.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-xs text-emerald-300 font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>TERMINAL DE CAISSE POS</span>
+        </div>
+      \`;
+      document.getElementById('viewAdmin').classList.add('hidden');
+      document.getElementById('viewCashier').classList.remove('hidden');
+    }
+
+    function logoutToPortal() {
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authPortal').classList.remove('hidden');
+      currentRole = null;
+    }
+
+    // EMPLOYEE LOCK SESSION
+    function verrouillerCaisseSession() {
+      document.getElementById('unlockPinInput').value = '';
+      document.getElementById('modalLockSession').classList.remove('hidden');
+      state.workers[0].status = 'paused';
+      renderWorkersList();
+    }
+    function deverrouillerCaisse(e) {
+      e.preventDefault();
+      const rawPin = document.getElementById('unlockPinInput').value.trim();
+      const cleanPin = rawPin.toUpperCase();
+      const shopCode = (state.config.linkCode || 'VIGIA-7482').toUpperCase();
+      const shopNum = shopCode.replace(/[^0-9]/g, '');
+
+      const isMatch = (
+        cleanPin === shopCode ||
+        rawPin === shopNum ||
+        cleanPin === 'VIGIA-7482' ||
+        rawPin === '7482' ||
+        rawPin === (state.workers[0].pin || '1234') ||
+        rawPin === (state.config.adminPin || '9999')
+      );
+
+      if (isMatch) {
+        document.getElementById('modalLockSession').classList.add('hidden');
+        state.workers[0].status = 'active';
+        document.getElementById('unlockPinInput').value = '';
+        playSuccess();
+        renderWorkersList();
+      } else {
+        alert("Code incorrect ! Tapez le Code de Liaison " + shopCode + " ou votre PIN caissier (1234).");
+        playAlert();
+      }
+    }
+
+    // PASSWORD PIN CHANGE FOR BOSS
+    function handleUpdateAdminPin(e) {
+      e.preventDefault();
+      const cur = document.getElementById('currentAdminPinInput').value.trim();
+      const next = document.getElementById('newAdminPinInput').value.trim();
+      const conf = document.getElementById('confirmAdminPinInput').value.trim();
+      const alertBox = document.getElementById('pinAlertMsg');
+      alertBox.classList.remove('hidden');
+
+      if (cur !== (state.config.adminPin || '9999')) {
+        alertBox.className = "p-3 rounded-lg text-xs mb-3 bg-rose-950/80 text-rose-300 border border-rose-500/40";
+        alertBox.innerText = "Le mot de passe / code PIN actuel est incorrect.";
+        playAlert();
+        return;
+      }
+      if (next.length < 4) {
+        alertBox.className = "p-3 rounded-lg text-xs mb-3 bg-rose-950/80 text-rose-300 border border-rose-500/40";
+        alertBox.innerText = "Le nouveau PIN doit comporter au moins 4 caractères ou chiffres.";
+        playAlert();
+        return;
+      }
+      if (next !== conf) {
+        alertBox.className = "p-3 rounded-lg text-xs mb-3 bg-rose-950/80 text-rose-300 border border-rose-500/40";
+        alertBox.innerText = "Le nouveau PIN et la confirmation ne correspondent pas.";
+        playAlert();
+        return;
+      }
+
+      state.config.adminPin = next;
+      saveState();
+      alertBox.className = "p-3 rounded-lg text-xs mb-3 bg-emerald-950/80 text-emerald-300 border border-emerald-500/40";
+      alertBox.innerText = "Mot de passe / Code PIN du chef mis à jour avec succès !";
+      playSuccess();
+      document.getElementById('currentAdminPinInput').value = '';
+      document.getElementById('newAdminPinInput').value = '';
+      document.getElementById('confirmAdminPinInput').value = '';
+      setTimeout(() => alertBox.classList.add('hidden'), 4000);
+    }
+
+    // POS TABS SWITCHER
+    let currentPosTab = 'reg';
+    function setPosTab(tab) {
+      currentPosTab = tab;
+      const tabs = ['reg', 'stock', 'hist', 'held', 'cloture'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('posTabBtn' + (t.charAt(0).toUpperCase() + t.slice(1)));
+        const content = document.getElementById('posTabContent' + (t === 'reg' ? 'Reg' : t === 'stock' ? 'Stock' : t === 'hist' ? 'History' : t === 'held' ? 'Held' : 'Closing'));
+        if (btn) {
+          if (t === tab) {
+            btn.className = "px-4 py-2 font-bold rounded-xl bg-cyan-500 text-slate-950 shadow-md";
+          } else {
+            btn.className = "px-4 py-2 font-bold rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800";
+          }
+        }
+        if (content) {
+          if (t === tab) content.classList.remove('hidden');
+          else content.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'stock') renderStockTable();
+      if (tab === 'hist') renderHistoryList();
+      if (tab === 'held') renderHeldList();
+      if (tab === 'cloture') calculerEcartCloture();
+    }
+
+    // CALCULATRICE (INLINE DIRECTEMENT DANS LA CAISSE)
+    let calcState = { expr: '', disp: '0', isNew: true };
+    function ouvrirCalculatrice() {
+      if (currentPosTab !== 'reg') setPosTab('reg');
+      const inline = document.getElementById('posInlineCalc');
+      if (inline) inline.classList.toggle('hidden');
+    }
+    function fermerCalculatriceInline() {
+      const inline = document.getElementById('posInlineCalc');
+      if (inline) inline.classList.add('hidden');
+    }
+    function inlineCalcNum(d) {
+      if (calcState.isNew) { calcState.disp = d; calcState.isNew = false; }
+      else { calcState.disp = (calcState.disp === '0' && d !== '.') ? d : calcState.disp + d; }
+      document.getElementById('posInlineCalcDisp').innerText = calcState.disp;
+    }
+    function inlineCalcOp(op) {
+      calcState.expr = calcState.disp + ' ' + op + ' ';
+      calcState.isNew = true;
+    }
+    function inlineCalcClear() {
+      calcState = { expr: '', disp: '0', isNew: true };
+      document.getElementById('posInlineCalcDisp').innerText = '0';
+    }
+    function inlineCalcDel() {
+      calcState.disp = calcState.disp.length > 1 ? calcState.disp.slice(0, -1) : '0';
+      document.getElementById('posInlineCalcDisp').innerText = calcState.disp;
+    }
+    function inlineCalcEqual() {
+      try {
+        const full = calcState.expr + calcState.disp;
+        const res = Function("'use strict'; return (" + full.replace(/[^0-9+/*.-]/g, '') + ")")();
+        calcState.disp = String(Math.round(res * 100) / 100);
+        calcState.expr = '';
+        calcState.isNew = true;
+        document.getElementById('posInlineCalcDisp').innerText = calcState.disp;
+      } catch (e) {
+        calcState.disp = 'Erreur';
+        document.getElementById('posInlineCalcDisp').innerText = 'Erreur';
+      }
+    }
+
+    // STOCK MANAGER
+    function renderStockTable() {
+      const tbody = document.getElementById('posStockTableBody');
+      if (!tbody) return;
+      let html = '';
+      for (let i = 0; i < state.products.length; i++) {
+        const p = state.products[i];
+        const isLow = p.stock <= 5;
+        const isZero = p.stock <= 0;
+        const badgeCls = isZero ? 'bg-rose-950 text-rose-300 border border-rose-500/40' : (isLow ? 'bg-amber-950 text-amber-300 border border-amber-500/40' : 'bg-emerald-950 text-emerald-300 border border-emerald-500/40');
+        html += '<tr class="hover:bg-slate-850/60">';
+        html += '<td class="p-3.5 font-bold text-white">' + p.name + '</td>';
+        html += '<td class="p-3.5 text-slate-400">' + p.cat + '</td>';
+        html += '<td class="p-3.5 text-right font-mono text-emerald-400 font-bold">' + p.price.toLocaleString() + ' FCFA</td>';
+        html += '<td class="p-3.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ' + badgeCls + '">' + p.stock + ' u</span></td>';
+        html += '<td class="p-3.5 text-right space-x-1">';
+        html += '<button onclick="reapproStock(\\'' + p.id + '\\', 5)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded text-xs font-bold font-mono">+5</button>';
+        html += '<button onclick="reapproStock(\\'' + p.id + '\\', 10)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded text-xs font-bold font-mono">+10</button>';
+        html += '<button onclick="reapproStock(\\'' + p.id + '\\', 50)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded text-xs font-bold font-mono">+50</button>';
+        html += '</td></tr>';
+      }
+      tbody.innerHTML = html;
+    }
+
+    function reapproStock(prodId, delta) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (prod) {
+        prod.stock += delta;
+        saveState();
+        renderStockTable();
+        renderProducts();
+        playSuccess();
+      }
+    }
+
+    // HISTORIQUE DES VENTES
+    function renderHistoryList() {
+      const cont = document.getElementById('posHistoryList');
+      if (!cont) return;
+      if (!state.sales || state.sales.length === 0) {
+        cont.innerHTML = '<div class="p-8 text-center text-slate-500 text-xs bg-slate-900 rounded-2xl border border-slate-800">Aucune vente enregistrée aujourd\\'hui.</div>';
+        return;
+      }
+      let html = '';
+      for (let idx = 0; idx < state.sales.length; idx++) {
+        const s = state.sales[idx];
+        const itemsStr = s.items.map(function(i) { return i.name + ' (x' + i.qty + ')'; }).join(', ');
+        html += '<div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex justify-between items-center text-xs">';
+        html += '<div><div class="flex items-center gap-2">';
+        html += '<span class="font-mono font-bold text-cyan-300">REC-' + (1000 + idx) + '</span>';
+        html += '<span class="text-slate-500">·</span>';
+        html += '<span class="text-slate-400 font-mono">' + s.time + '</span>';
+        html += '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] uppercase font-bold">' + (s.method || 'Espèces') + '</span>';
+        html += '</div><div class="text-slate-300 mt-1">' + itemsStr + '</div></div>';
+        html += '<div class="flex items-center gap-3">';
+        html += '<span class="font-mono text-base font-bold text-emerald-400">' + s.total.toLocaleString() + ' FCFA</span>';
+        html += '<button onclick="reimprimerTicket(' + idx + ')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded-lg font-bold">🖨️ Reçu</button>';
+        html += '</div></div>';
+      }
+      cont.innerHTML = html;
+    }
+
+    function reimprimerTicket(idx) {
+      const s = state.sales[idx];
+      if (s) {
+        currentSaleForPrint = s;
+        imprimerTicketDirect('80mm');
+      }
+    }
+
+    // PANIERS EN ATTENTE
+    function mettrePanierEnAttente() {
+      if (!state.posCart || state.posCart.length === 0) {
+        alert("Le panier est vide !");
+        return;
+      }
+      if (!state.heldCarts) state.heldCarts = [];
+      const note = prompt("Nom du client ou note pour mettre le panier en attente :", "Client Comptoir");
+      const tot = state.posCart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      state.heldCarts.push({
+        id: 'held_' + Date.now(),
+        client: note || 'Client en attente',
+        time: new Date().toLocaleTimeString().slice(0, 5),
+        items: [...state.posCart],
+        total: tot
+      });
+      state.posCart = [];
+      state.workers[0].cart = [];
+      saveState();
+      renderCart();
+      renderWorkersList();
+      playSuccess();
+      alert("Panier mis en attente avec succès ! Vous pouvez encaisser le client suivant.");
+    }
+
+    function renderHeldList() {
+      const cont = document.getElementById('posHeldList');
+      if (!cont) return;
+      if (!state.heldCarts || state.heldCarts.length === 0) {
+        cont.innerHTML = '<div class="p-8 text-center text-slate-500 text-xs bg-slate-900 rounded-2xl border border-slate-800">Aucun panier n\\'est actuellement en attente.</div>';
+        return;
+      }
+      let html = '';
+      for (let idx = 0; idx < state.heldCarts.length; idx++) {
+        const h = state.heldCarts[idx];
+        const itemsStr = h.items.map(function(i) { return i.name + ' (x' + i.qty + ')'; }).join(', ');
+        html += '<div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex justify-between items-center text-xs">';
+        html += '<div><div class="flex items-center gap-2">';
+        html += '<span class="font-bold text-white text-sm">' + h.client + '</span>';
+        html += '<span class="text-slate-500">·</span>';
+        html += '<span class="text-slate-400 font-mono">' + h.time + '</span>';
+        html += '</div><div class="text-slate-300 mt-1">' + itemsStr + '</div></div>';
+        html += '<div class="flex items-center gap-3">';
+        html += '<span class="font-mono text-base font-bold text-emerald-400">' + h.total.toLocaleString() + ' FCFA</span>';
+        html += '<button onclick="reprendrePanier(' + idx + ')" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl shadow-md">Reprendre la Vente</button>';
+        html += '</div></div>';
+      }
+      cont.innerHTML = html;
+    }
+
+    function reprendrePanier(idx) {
+      if (!state.heldCarts || !state.heldCarts[idx]) return;
+      const h = state.heldCarts.splice(idx, 1)[0];
+      state.posCart = h.items;
+      state.workers[0].cart = state.posCart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
+      saveState();
+      renderCart();
+      renderWorkersList();
+      setPosTab('reg');
+      playSuccess();
+    }
+
+    // CLÔTURE DE CAISSE Z
+    function calculerEcartCloture() {
+      const fond = parseFloat(document.getElementById('closingFondDepart')?.value) || 0;
+      const compte = parseFloat(document.getElementById('closingEspecesComptees')?.value) || 0;
+      const ventesEsp = (state.sales || []).filter(function(s) { return (s.method || 'cash') === 'cash' || s.method === 'Espèces'; }).reduce(function(sum, s) { return sum + s.total; }, 0);
+      const theo = fond + ventesEsp;
+      const ecart = compte - theo;
+
+      const vEl = document.getElementById('closingVentesEspeces');
+      const tEl = document.getElementById('closingEspecesTheoriques');
+      const eEl = document.getElementById('closingEcartDisplay');
+
+      if (vEl) vEl.innerText = ventesEsp.toLocaleString() + ' FCFA';
+      if (tEl) tEl.innerText = theo.toLocaleString() + ' FCFA';
+      if (eEl) {
+        if (ecart === 0) {
+          eEl.className = "font-mono font-bold text-emerald-400";
+          eEl.innerText = "0 FCFA (Parfait)";
+        } else if (ecart < 0) {
+          eEl.className = "font-mono font-bold text-rose-400";
+          eEl.innerText = ecart.toLocaleString() + ' FCFA (Manquant)';
+        } else {
+          eEl.className = "font-mono font-bold text-cyan-400";
+          eEl.innerText = '+' + ecart.toLocaleString() + ' FCFA (Surplus)';
+        }
+      }
+    }
+
+    function validerClotureZ() {
+      const fond = parseFloat(document.getElementById('closingFondDepart')?.value) || 0;
+      const compte = parseFloat(document.getElementById('closingEspecesComptees')?.value) || 0;
+      const ventesEsp = (state.sales || []).filter(function(s) { return (s.method || 'cash') === 'cash' || s.method === 'Espèces'; }).reduce(function(sum, s) { return sum + s.total; }, 0);
+      const theo = fond + ventesEsp;
+      const ecart = compte - theo;
+
+      const dateStr = new Date().toLocaleString();
+      const mount = document.getElementById('vigia-print-mount');
+      let h = '<div style="font-family: monospace; max-width: 320px; margin: 0 auto; padding: 10px; font-size: 12px; color: #000;">';
+      h += '<div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 8px; margin-bottom: 10px;">';
+      h += '<div style="font-size: 16px; font-weight: bold;">' + state.config.shopName + '</div>';
+      h += '<div style="font-size: 14px; font-weight: bold; margin-top: 4px;">*** RAPPORT CLÔTURE Z ***</div>';
+      h += '<div>Date : ' + dateStr + '</div>';
+      h += '<div>Caisse : Caisse Centrale 1 (Fatou Diop)</div></div>';
+      h += '<div style="margin-bottom: 8px;">';
+      h += '<div>Fond de Caisse Départ : ' + fond.toLocaleString() + ' FCFA</div>';
+      h += '<div>Ventes Espèces : +' + ventesEsp.toLocaleString() + ' FCFA</div>';
+      h += '<div style="font-weight: bold; border-top: 1px dashed #000; padding-top: 2px;">Total Théorique : ' + theo.toLocaleString() + ' FCFA</div></div>';
+      h += '<div style="margin-bottom: 8px; border-top: 1px dashed #000; padding-top: 4px;">';
+      h += '<div style="font-weight: bold; font-size: 13px;">Espèces Comptées : ' + compte.toLocaleString() + ' FCFA</div>';
+      h += '<div style="font-weight: bold; font-size: 13px;">Écart : ' + (ecart === 0 ? '0 (ÉQUILIBRÉ)' : ecart.toLocaleString() + ' FCFA') + '</div></div>';
+      h += '<div style="text-align: center; margin-top: 20px; border-top: 2px dashed #000; padding-top: 8px; font-size: 10px;">';
+      h += '<div>Visa Caissier : ___________________</div>';
+      h += '<div style="margin-top: 8px;">Visa Gérant : ___________________</div>';
+      h += '<div style="margin-top: 6px;">VIGIA PRO · Clôture Sécurisée</div></div></div>';
+      mount.innerHTML = h;
+      window.print();
+    }
+
+    // ARTICLE LIBRE / DIVERS
+    function ouvrirModalArticleLibre() { document.getElementById('modalArticleLibre').classList.remove('hidden'); }
+    function fermerModalArticleLibre() { document.getElementById('modalArticleLibre').classList.add('hidden'); }
+    function ajouterArticleLibre(e) {
+      e.preventDefault();
+      const nom = document.getElementById('liberNameInput').value.trim() || 'Article Libre';
+      const prix = parseFloat(document.getElementById('liberPriceInput').value) || 0;
+      const qte = parseInt(document.getElementById('liberQtyInput').value) || 1;
+      if (prix <= 0) return;
+      playScan();
+      const item = { id: 'art_' + Date.now(), name: nom, price: prix, qty: qte };
+      state.posCart.push(item);
+      state.workers[0].cart = state.posCart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
+      renderCart();
+      renderWorkersList();
+      fermerModalArticleLibre();
+      document.getElementById('liberNameInput').value = '';
+      document.getElementById('liberPriceInput').value = '';
+    }
+
+    // CONSIGNE DU CHEF
+    function diffuserConsigne(e) {
+      e.preventDefault();
+      const txt = document.getElementById('broadcastInput').value.trim();
+      if (!txt) return;
+      playAlert();
+      state.events.unshift({
+        time: new Date().toLocaleTimeString().slice(0, 5),
+        cashier: "Gérant", term: "TOUTES",
+        desc: "Consigne : « " + txt + " »", isAlert: true
+      });
+      document.getElementById('cashierMessageText').innerText = txt;
+      document.getElementById('cashierMessageBanner').classList.remove('hidden');
+      document.getElementById('broadcastInput').value = '';
+      renderEvents();
+      alert("Consigne diffusée au caissier !");
+    }
+    function masquerConsigne() {
+      document.getElementById('cashierMessageBanner').classList.add('hidden');
+    }
+
+    // POS CATALOG & CART
+    function filtrerProduits() {
+      const q = document.getElementById('posSearchInput').value.toLowerCase();
+      renderProducts(q);
+    }
+    function renderCategories() {
+      const cats = ['Tous', ...new Set(state.products.map(p => p.cat))];
+      document.getElementById('posCategoriesBar').innerHTML = cats.map(c => \`
+        <button onclick="filtrerCat('\${c}')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:bg-slate-800 whitespace-nowrap">\${c}</button>
+      \`).join('');
+    }
+    function filtrerCat(cat) {
+      const prods = cat === 'Tous' ? state.products : state.products.filter(p => p.cat === cat);
+      renderProductsGrid(prods);
+    }
+    function renderProducts(query = '') {
+      const prods = state.products.filter(p => p.name.toLowerCase().includes(query));
+      renderProductsGrid(prods);
+    }
+    function renderProductsGrid(prods) {
+      document.getElementById('posProductsGrid').innerHTML = prods.map(p => \`
+        <button onclick="ajouterAuPanier('\${p.id}')" class="bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-3 text-left flex flex-col justify-between transition-all">
+          <div>
+            <span class="text-[10px] text-slate-500 uppercase">\${p.cat}</span>
+            <div class="font-bold text-white text-xs mt-0.5 line-clamp-2">\${p.name}</div>
+          </div>
+          <div class="mt-3 flex justify-between items-center pt-2 border-t border-slate-800">
+            <span class="font-mono font-bold text-emerald-400 text-xs">\${formatMoney(p.price)}</span>
+            <span class="w-6 h-6 rounded bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-xs">+</span>
+          </div>
+        </button>
+      \`).join('');
+    }
+    function ajouterAuPanier(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      playScan();
+      const existing = state.posCart.find(i => i.id === prod.id);
+      if (existing) existing.qty += 1;
+      else state.posCart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      state.workers[0].cart = state.posCart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
+      renderCart();
+      renderWorkersList();
+    }
+    function changerQte(id, delta) {
+      const item = state.posCart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.posCart = state.posCart.filter(i => i.id !== id);
+      state.workers[0].cart = state.posCart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
+      renderCart();
+      renderWorkersList();
+    }
+    function viderPanier() {
+      state.posCart = [];
+      state.workers[0].cart = [];
+      renderCart();
+      renderWorkersList();
+    }
+    function annulerArticle(id) {
+      const item = state.posCart.find(i => i.id === id);
+      if (!item) return;
+      playAlert();
+      state.events.unshift({
+        time: new Date().toLocaleTimeString().slice(0, 5),
+        cashier: state.workers[0].name,
+        term: state.workers[0].terminal,
+        desc: "⚠️ Article supprimé du panier : " + item.name + " (" + formatMoney(item.price * item.qty) + ")",
+        isAlert: true
+      });
+      state.workers[0].voids += 1;
+      state.posCart = state.posCart.filter(i => i.id !== id);
+      state.workers[0].cart = state.posCart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
+      renderCart(); renderKPIs(); renderEvents(); renderWorkersList();
+      alert("Article supprimé ! Signalement transmis immédiatement au chef.");
+    }
+    function renderCart() {
+      const container = document.getElementById('posCartItemsList');
+      if (state.posCart.length === 0) {
+        container.innerHTML = '<div class="py-12 text-center text-slate-500 text-xs">Caisse prête. Scannez un article pour démarrer.</div>';
+      } else {
+        container.innerHTML = state.posCart.map(i => \`
+          <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800 flex justify-between items-center text-xs">
+            <div class="flex-1 truncate mr-2">
+              <div class="font-bold text-white truncate">\${i.name}</div>
+              <div class="font-mono text-slate-400 text-[11px]">\${formatMoney(i.price)} x \${i.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changerQte('\${i.id}', -1)" class="w-6 h-6 bg-slate-800 text-slate-300 rounded">-</button>
+              <span class="font-mono font-bold text-white w-5 text-center">\${i.qty}</span>
+              <button onclick="changerQte('\${i.id}', 1)" class="w-6 h-6 bg-slate-800 text-slate-300 rounded">+</button>
+            </div>
+            <div class="font-mono font-bold text-emerald-400 ml-3">\${formatMoney(i.price * i.qty)}</div>
+            <button onclick="annulerArticle('\${i.id}')" class="ml-2 text-rose-400 p-1" title="Annuler cet article">🗑️</button>
+          </div>
+        \`).join('');
+      }
+      const total = state.posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('posCartTotal').innerText = formatMoney(total);
+      document.getElementById('btnEncaisser').innerText = "Valider l'Encaissement (" + formatMoney(total) + ")";
+    }
+
+    // ENCAISSEMENT & IMPRESSION
+    function ouvrirPaiementModal() {
+      const total = state.posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      if (total <= 0) return;
+      document.getElementById('payModalTotalDisplay').innerText = formatMoney(total);
+      document.getElementById('cashGivenInput').value = total;
+      calculerMonnaie();
+      document.getElementById('modalPaiement').classList.remove('hidden');
+    }
+    function fermerModalPaiement() { document.getElementById('modalPaiement').classList.add('hidden'); }
+    function calculerMonnaie() {
+      const total = state.posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const given = Number(document.getElementById('cashGivenInput').value || 0);
+      document.getElementById('changeDueDisplay').innerText = formatMoney(Math.max(0, given - total));
+    }
+    function finaliserVente() {
+      const total = state.posCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const given = Number(document.getElementById('cashGivenInput').value || total);
+      const change = Math.max(0, given - total);
+      const cust = document.getElementById('payCustomerName').value.trim() || 'Client Comptoir';
+      playSuccess();
+
+      const num = "TCK-2026-" + String(state.sales.length + 1).padStart(4, '0');
+      const sale = {
+        num, time: new Date().toLocaleTimeString().slice(0, 5),
+        cashier: state.workers[0].name, term: state.workers[0].terminal,
+        items: state.posCart.map(x => ({ ...x })),
+        itemsCount: state.posCart.reduce((s, i) => s + i.qty, 0),
+        total, given, change, customer: cust,
+        method: "Espèces"
+      };
+
+      state.sales.unshift(sale);
+      state.workers[0].salesTotal += total;
+      state.workers[0].salesCount += 1;
+      state.events.unshift({
+        time: sale.time, cashier: sale.cashier, term: sale.term,
+        desc: "Encaissement de " + formatMoney(total) + " (" + num + ")", isAlert: false
+      });
+      saveState();
+
+      lastSale = sale;
+      viderPanier();
+      fermerModalPaiement();
+      renderKPIs(); renderSalesTable(); renderEvents();
+
+      // Ouvre immédiatement la sélection d'impression 80mm ou A4
+      document.getElementById('receiptMetaSub').innerText = "Ticket N° " + num + " · " + formatMoney(total);
+      selectFormat('80mm');
+      document.getElementById('modalImpression').classList.remove('hidden');
+    }
+
+    function selectFormat(fmt) {
+      selectedPrintFmt = fmt;
+      document.getElementById('btnFormat80').className = fmt === '80mm' ? "p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-left" : "p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-left";
+      document.getElementById('btnFormatA4').className = fmt === 'A4' ? "p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/10 text-left" : "p-3 rounded-xl border-2 border-slate-800 bg-slate-950 text-left";
+    }
+
+    function lancerImpressionActive() {
+      if (!lastSale) return;
+      const isA4 = selectedPrintFmt === 'A4';
+      const mount = document.getElementById('vigia-print-mount');
+
+      if (isA4) {
+        mount.innerHTML = \`
+          <style>
+            @page { size: A4 portrait; margin: 15mm; }
+          </style>
+          <div style="font-family: sans-serif; color: #000; padding: 20px;">
+            <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0284c7; padding-bottom:15px; margin-bottom:20px;">
+              <div>
+                <h1 style="font-size:22px; font-weight:bold; color:#0369a1; margin:0;">\${state.config.shopName}</h1>
+                <p style="font-size:12px; color:#555; margin:4px 0;">\${state.config.address} · Tél: \${state.config.phone}</p>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:16px; font-weight:bold; color:#0369a1;">FACTURE OFFICIELLE</div>
+                <div style="font-size:12px;">N° : \${lastSale.num}</div>
+                <div style="font-size:12px; color:#555;">Date : \${lastSale.time} · Caisse : \${lastSale.term}</div>
+                <div style="font-size:12px; font-weight:bold;">Client : \${lastSale.customer}</div>
+              </div>
+            </div>
+            <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:12px;">
+              <thead>
+                <tr style="background:#f1f5f9; border-bottom:2px solid #ccc;">
+                  <th style="padding:8px; text-align:left;">Désignation</th>
+                  <th style="padding:8px; text-align:right;">Qté</th>
+                  <th style="padding:8px; text-align:right;">Prix Unit.</th>
+                  <th style="padding:8px; text-align:right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                \${lastSale.items.map(it => \`
+                  <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:8px;">\${it.name}</td>
+                    <td style="padding:8px; text-align:right;">\${it.qty}</td>
+                    <td style="padding:8px; text-align:right;">\${formatMoney(it.price)}</td>
+                    <td style="padding:8px; text-align:right; font-weight:bold;">\${formatMoney(it.price * it.qty)}</td>
+                  </tr>
+                \`).join('')}
+              </tbody>
+            </table>
+            <div style="text-align:right; margin-bottom:30px;">
+              <div style="font-size:18px; font-weight:bold; color:#0369a1;">TOTAL NET : \${formatMoney(lastSale.total)}</div>
+              <div style="font-size:11px; color:#555; margin-top:4px;">Statut : ACQUITTÉ (Espèces) · Reçu: \${formatMoney(lastSale.given)} · Rendu: \${formatMoney(lastSale.change)}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #ddd; padding-top:15px; font-size:11px; color:#555;">
+              <div>\${state.config.footer}</div>
+              <div style="border:1px dashed #aaa; width:180px; height:70px; text-align:center; padding:5px;">Cachet & Signature</div>
+            </div>
+          </div>
+        \`;
+      } else {
+        mount.innerHTML = \`
+          <style>
+            @page { size: 80mm auto; margin: 2mm; }
+          </style>
+          <div style="font-family: monospace; width: 72mm; margin: 0 auto; padding: 4mm 2mm; font-size: 11px; color: #000;">
+            <div style="text-align:center;">
+              <h2 style="font-size:14px; font-weight:bold; margin:0;">\${state.config.shopName}</h2>
+              <div style="font-size:10px;">\${state.config.address}</div>
+              <div style="font-size:10px;">Tél: \${state.config.phone}</div>
+            </div>
+            <div style="border-top:1px dashed #000; margin:5px 0;"></div>
+            <div style="font-size:10px;">
+              <div>Ticket N°: <strong>\${lastSale.num}</strong></div>
+              <div>Heure: \${lastSale.time} · Caisse: \${lastSale.term}</div>
+              <div>Caissier: \${lastSale.cashier}</div>
+              <div>Client: \${lastSale.customer}</div>
+            </div>
+            <div style="border-top:1px solid #000; margin:5px 0;"></div>
+            \${lastSale.items.map(it => \`
+              <div style="display:flex; justify-content:space-between; margin:2px 0;">
+                <div style="width:48mm; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">\${it.qty}x \${it.name}</div>
+                <div style="font-weight:bold;">\${formatMoney(it.price * it.qty)}</div>
+              </div>
+            \`).join('')}
+            <div style="border-top:1px dashed #000; margin:5px 0;"></div>
+            <div style="font-size:13px; font-weight:bold; display:flex; justify-content:space-between;">
+              <span>TOTAL :</span>
+              <span>\${formatMoney(lastSale.total)}</span>
+            </div>
+            <div style="font-size:10px; margin-top:3px;">
+              <div>Espèces reçues : \${formatMoney(lastSale.given)}</div>
+              <div>Monnaie rendue : <strong>\${formatMoney(lastSale.change)}</strong></div>
+            </div>
+            <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+            <div style="text-align:center; font-size:9px;">\${state.config.footer}</div>
+          </div>
+        \`;
+      }
+
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          alert("L'aperçu d'impression s'ouvre dans votre système.");
+        }
+      }, 100);
+    }
+    function fermerModalImpression() { document.getElementById('modalImpression').classList.add('hidden'); }
+
+    function ouvrirTiroirManuel() {
+      playAlert();
+      state.events.unshift({
+        time: new Date().toLocaleTimeString().slice(0, 5),
+        cashier: state.workers[0].name,
+        term: state.workers[0].terminal,
+        desc: "🟡 Tiroir-caisse ouvert sans vente (Appoint monnaie)",
+        isAlert: true
+      });
+      renderEvents();
+      alert("Tiroir-caisse déverrouillé. Signalement notifié au gérant.");
+    }
+
+    function bipScannerRandom() {
+      const p = state.products[Math.floor(Math.random() * state.products.length)];
+      ajouterAuPanier(p.id);
+    }
+
+    // ADMIN TABS & RENDERS
+    function setAdminTab(tab) {
+      document.getElementById('tabContentRadar').classList.toggle('hidden', tab !== 'radar');
+      document.getElementById('tabContentAlerts').classList.toggle('hidden', tab !== 'alerts');
+      document.getElementById('tabContentSales').classList.toggle('hidden', tab !== 'sales');
+      document.getElementById('tabContentSettings').classList.toggle('hidden', tab !== 'settings');
+
+      document.getElementById('tabBtnRadar').className = tab === 'radar' ? "px-4 py-2 font-semibold rounded-lg bg-slate-800 text-white" : "px-4 py-2 font-semibold rounded-lg text-slate-400 hover:text-white";
+      document.getElementById('tabBtnAlerts').className = tab === 'alerts' ? "px-4 py-2 font-semibold rounded-lg bg-slate-800 text-white" : "px-4 py-2 font-semibold rounded-lg text-slate-400 hover:text-white";
+      document.getElementById('tabBtnSales').className = tab === 'sales' ? "px-4 py-2 font-semibold rounded-lg bg-slate-800 text-white" : "px-4 py-2 font-semibold rounded-lg text-slate-400 hover:text-white";
+      document.getElementById('tabBtnSettings').className = tab === 'settings' ? "px-4 py-2 font-semibold rounded-lg bg-cyan-600 text-white" : "px-4 py-2 font-semibold rounded-lg text-cyan-400 hover:text-white";
+    }
+
+    function renderKPIs() {
+      const totalRev = state.workers.reduce((s, w) => s + w.salesTotal, 0);
+      const totalTickets = state.workers.reduce((s, w) => s + w.salesCount, 0);
+      const alertsCount = state.events.filter(e => e.isAlert).length;
+      document.getElementById('kpiRevenue').innerText = formatMoney(totalRev);
+      document.getElementById('kpiTickets').innerHTML = totalTickets + ' <span class="text-xs font-normal text-slate-400">ventes</span>';
+      document.getElementById('kpiAlerts').innerHTML = alertsCount + ' <span class="text-xs font-normal text-slate-400">signalements</span>';
+    }
+
+    function renderWorkersList() {
+      const container = document.getElementById('workersListGrid');
+      container.innerHTML = state.workers.map(w => {
+        const isOnline = w.status === 'active';
+        const hasCart = w.cart && w.cart.length > 0;
+        return \`
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition-all">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <h3 class="font-bold text-white text-sm">\${w.name}</h3>
+                <p class="text-xs text-slate-400">\${w.terminal} · \${w.role}</p>
+              </div>
+              \${isOnline ? '<span class="bg-emerald-500/10 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-semibold">🟢 En caisse</span>' : '<span class="bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full font-semibold">⏸️ Pause/Verrouillé</span>'}
+            </div>
+            <div class="my-3 p-3 bg-slate-950 rounded-lg text-xs">
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>👁️ Panier scanné en direct :</span>
+                <strong class="text-cyan-300 font-mono">\${hasCart ? formatMoney(w.cart.reduce((s, i) => s + i.price * i.qty, 0)) : '0 FCFA'}</strong>
+              </div>
+              \${hasCart ? w.cart.map(i => \`<div class="flex justify-between text-[11px] text-slate-300"><span>\${i.qty}x \${i.name}</span><span class="font-mono">\${formatMoney(i.price * i.qty)}</span></div>\`).join('') : '<p class="text-slate-500 italic">Aucun scan en cours.</p>'}
+            </div>
+            <div class="flex justify-between text-xs border-t border-slate-800 pt-2 text-center">
+              <div><span class="text-[10px] text-slate-500 block">Ventes</span><strong>\${w.salesCount}</strong></div>
+              <div><span class="text-[10px] text-slate-500 block">Recette</span><strong class="text-emerald-400">\${formatMoney(w.salesTotal)}</strong></div>
+              <div><span class="text-[10px] text-slate-500 block">Alertes</span><strong class="\${w.voids > 0 ? 'text-rose-400' : 'text-slate-400'}">\${w.voids}</strong></div>
+            </div>
+          </div>
+        \`;
+      }).join('');
+    }
+
+    function renderEvents() {
+      const container = document.getElementById('alertsFeed');
+      if (state.events.length === 0) {
+        container.innerHTML = '<div class="p-8 text-center text-slate-500 text-xs">Aucune alerte enregistrée pour le moment.</div>';
+      } else {
+        container.innerHTML = state.events.map(e => \`
+          <div class="p-3.5 rounded-xl border flex items-center justify-between text-xs \${e.isAlert ? 'bg-rose-950/20 border-rose-500/30 text-rose-200' : 'bg-slate-900 border-slate-800 text-slate-300'}">
+            <div class="flex items-center gap-3">
+              <span class="text-base">\${e.isAlert ? '🚨' : '💳'}</span>
+              <div>
+                <div class="font-bold text-white">\${e.desc}</div>
+                <div class="text-[10px] text-slate-400 font-mono">\${e.time} · \${e.cashier} (\${e.term})</div>
+              </div>
+            </div>
+          </div>
+        \`).join('');
+      }
+    }
+
+    function renderSalesTable() {
+      const tbody = document.getElementById('salesTableBody');
+      if (state.sales.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Aucune vente enregistrée ce jour.</td></tr>';
+      } else {
+        tbody.innerHTML = state.sales.map(s => \`
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="p-3 text-cyan-300 font-bold">\${s.num}</td>
+            <td class="p-3 text-slate-400">\${s.time}</td>
+            <td class="p-3 text-white">\${s.cashier}</td>
+            <td class="p-3 text-slate-400">\${s.term}</td>
+            <td class="p-3 text-slate-300">\${s.itemsCount || s.items.length}</td>
+            <td class="p-3">\${s.method}</td>
+            <td class="p-3 text-right font-bold text-emerald-400">\${formatMoney(s.total)}</td>
+            <td class="p-3 text-center">
+              <button onclick="reimprimerVente('\${s.num}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded font-sans text-xs">Reçu</button>
+            </td>
+          </tr>
+        \`).join('');
+      }
+    }
+
+    function reimprimerVente(num) {
+      const s = state.sales.find(x => x.num === num);
+      if (!s) return;
+      lastSale = s;
+      document.getElementById('receiptMetaSub').innerText = "Ticket N° " + s.num + " · " + formatMoney(s.total);
+      selectFormat('80mm');
+      document.getElementById('modalImpression').classList.remove('hidden');
+    }
+
+    function copyLinkCode() {
+      navigator.clipboard.writeText(state.config.linkCode);
+      alert("Code de liaison copié : " + state.config.linkCode);
+    }
+    function regenerateCode() {
+      const code = "VIGIA-" + Math.floor(1000 + Math.random() * 9000);
+      state.config.linkCode = code;
+      document.getElementById('headerLinkCode').innerText = code;
+      document.getElementById('settingsLinkCodeDisplay').innerText = code;
+      document.getElementById('authWorkerCode').value = code;
+      saveState();
+      alert("Nouveau code de liaison créé : " + code);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+    function toggleSound() {
+      alert("Sons audio activés.");
+    }
+
+    // INTERCOM & AUDIO CALL IMPLEMENTATION
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let isCallMuted = false;
+
+    function ouvrirIntercom() {
+      document.getElementById('drawerIntercom').classList.remove('hidden');
+      renderChatMessages();
+    }
+    function fermerIntercom() {
+      document.getElementById('drawerIntercom').classList.add('hidden');
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chatMessagesContainer');
+      if (!container) return;
+      if (!state.chatMessages || state.chatMessages.length === 0) {
+        state.chatMessages = [
+          { sender: 'M. Le Gérant', role: 'boss', text: 'Bonjour à tous ! Bon service à l\'équipe.', time: '08:00' },
+          { sender: 'Fatou Diop', role: 'cashier', text: 'Bien reçu chef, caisse prête.', time: '08:05' }
+        ];
+      }
+      container.innerHTML = state.chatMessages.map(function(m) {
+        var align = m.role === 'boss' ? 'items-start' : 'items-end';
+        var bubbleBg = m.role === 'boss' ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-cyan-600 text-white';
+        return '<div class="flex flex-col ' + align + '">' +
+          '<div class="text-[10px] text-slate-400 mb-0.5"><strong>' + m.sender + '</strong> · ' + m.time + '</div>' +
+          '<div class="max-w-[80%] px-3 py-2 rounded-xl text-xs ' + bubbleBg + '">' + m.text + '</div>' +
+        '</div>';
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function chatQuickText(txt) {
+      document.getElementById('chatInputText').value = txt;
+      envoyerMessageChat(new Event('submit'));
+    }
+
+    function envoyerMessageChat(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chatInputText');
+      const val = input.value.trim();
+      if (!val) return;
+      playSuccess();
+      const msg = {
+        sender: state.authRole === 'admin' ? (state.config.ownerName || 'M. Le Gérant') : 'Fatou Diop (Caisse)',
+        role: state.authRole === 'admin' ? 'boss' : 'cashier',
+        text: val,
+        time: new Date().toLocaleTimeString().slice(0, 5)
+      };
+      if (!state.chatMessages) state.chatMessages = [];
+      state.chatMessages.push(msg);
+      input.value = '';
+      renderChatMessages();
+
+      // Push to Cloud Relay
+      const baseUrl = 'https://ais-dev-snhnri5p5wya5ky4ye22pm-635209867715.europe-west3.run.app';
+      fetch(baseUrl + '/api/chat/' + (state.config.linkCode || 'VIGIA-7482'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          senderRole: msg.role,
+          senderName: msg.sender,
+          targetTerminalId: 'all',
+          text: msg.text,
+          timestamp: Date.now()
+        })
+      }).catch(function() {});
+    }
+
+    function lancerAppelAudio() {
+      playAlert();
+      const modal = document.getElementById('modalIntercomCall');
+      modal.classList.remove('hidden');
+      document.getElementById('callPeerName').innerText = state.authRole === 'admin' ? 'Appel vers Caisse Centrale 1' : 'Appel vers M. Le Gérant';
+      document.getElementById('callStatusText').innerText = 'Sonnerie en cours...';
+
+      // Push to Cloud Relay
+      const baseUrl = 'https://ais-dev-snhnri5p5wya5ky4ye22pm-635209867715.europe-west3.run.app';
+      fetch(baseUrl + '/api/call/' + (state.config.linkCode || 'VIGIA-7482') + '/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: 'call_' + Date.now(),
+          status: 'ringing',
+          callerRole: state.authRole === 'admin' ? 'boss' : 'cashier',
+          callerName: state.authRole === 'admin' ? (state.config.ownerName || 'M. Le Gérant') : 'Fatou Diop',
+          targetTerminalId: 'all',
+          targetName: state.authRole === 'admin' ? 'Caisse 1' : 'M. Le Gérant',
+          durationSeconds: 0
+        })
+      }).catch(function() {});
+
+      callSeconds = 0;
+      if (callTimerInterval) clearInterval(callTimerInterval);
+      setTimeout(function() {
+        document.getElementById('callStatusText').innerText = 'Communication connectée (00:00)';
+        callTimerInterval = setInterval(function() {
+          callSeconds++;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          document.getElementById('callStatusText').innerText = 'Communication en direct (' + m + ':' + s + ')';
+        }, 1000);
+      }, 1500);
+    }
+
+    function raccrocherAppelAudio() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      playAlert();
+      document.getElementById('modalIntercomCall').classList.add('hidden');
+
+      const baseUrl = 'https://ais-dev-snhnri5p5wya5ky4ye22pm-635209867715.europe-west3.run.app';
+      fetch(baseUrl + '/api/call/' + (state.config.linkCode || 'VIGIA-7482') + '/end', {
+        method: 'POST'
+      }).catch(function() {});
+    }
+
+    function toggleMuteCall() {
+      isCallMuted = !isCallMuted;
+      const btn = document.getElementById('btnMuteCall');
+      btn.innerText = isCallMuted ? '🔇 Micro Coupé' : '🎤 Micro Actif';
+      btn.className = isCallMuted ? 'px-4 py-2.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition-all' : 'px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-slate-300 text-xs font-bold transition-all';
+    }
+
+    // Cloud Relay Auto-Sync for Desktop App
+    setInterval(async function() {
+      try {
+        const baseUrl = 'https://ais-dev-snhnri5p5wya5ky4ye22pm-635209867715.europe-west3.run.app';
+        const res = await fetch(baseUrl + '/api/sync/' + (state.config.linkCode || 'VIGIA-7482'));
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.exists && json.data) {
+          if (json.data.chatMessages && json.data.chatMessages.length > (state.chatMessages ? state.chatMessages.length : 0)) {
+            state.chatMessages = json.data.chatMessages.map(function(m) {
+              return {
+                sender: m.senderName,
+                role: m.senderRole,
+                text: m.text,
+                time: new Date(m.timestamp).toLocaleTimeString().slice(0, 5)
+              };
+            });
+            renderChatMessages();
+          }
+          if (json.data.callSession && json.data.callSession.status === 'ringing') {
+            document.getElementById('modalIntercomCall').classList.remove('hidden');
+            document.getElementById('callPeerName').innerText = json.data.callSession.callerName;
+            document.getElementById('callStatusText').innerText = 'Appel entrant en cours...';
+          }
+        }
+      } catch (e) {}
+    }, 2000);
+
+    // INITIALISATION
+    renderKPIs();
+    renderWorkersList();
+    renderEvents();
+    renderSalesTable();
+    renderCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>

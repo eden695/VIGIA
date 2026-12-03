@@ -1,0 +1,16 @@
+{
+  "VIGIA-7482": {
+    "config": {
+      "shopName": "Boutique Test"
+    },
+    "sales": [],
+    "events": [
+      {
+        "desc": "Test Event",
+        "isAlert": false
+      }
+    ],
+    "messages": [],
+    "lastUpdated": 1793810769788
+  }
+}

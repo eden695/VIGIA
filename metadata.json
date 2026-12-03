@@ -1,0 +1,6 @@
+{
+  "name": "VIGIA Édition — Studio Générateur d'E-books Pro",
+  "description": "Studio éditorial et marketing propulsé par l'IA pour créer des e-books complets de 70+ pages, couvertures 3D, illustrations pédagogiques, kits promotionnels 16:9 et 9:16, vidéos et adaptations multi-plateformes cohérentes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
